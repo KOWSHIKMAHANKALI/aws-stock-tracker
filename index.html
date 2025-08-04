@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stock Price Tracker</title>
+    <style>
+      /* General Styles */
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #e0ecff, #f7faff);
+        color: #333;
+        margin: 0;
+        padding: 20px;
+        line-height: 1.6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+      }
+
+      /* Headings */
+      h1,
+      h3 {
+        text-align: center;
+        color: #0056b3;
+        margin-bottom: 25px;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Glassmorphism Container */
+      .glass {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        margin-bottom: 40px;
+        max-width: 800px;
+        width: 100%;
+      }
+
+      /* Balance Section */
+      #balance-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+
+      .balance {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #1e7e34;
+        background: linear-gradient(145deg, #ffffff, #d1e7ff);
+        padding: 20px 40px;
+        border-radius: 15px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .balance:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Add Ticker Form */
+      #add-ticker-form {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      #new-ticker {
+        padding: 12px;
+        font-size: 1.1em;
+        border: 2px solid #007bff;
+        border-radius: 8px;
+        outline: none;
+        width: 280px;
+        transition: all 0.3s ease;
+      }
+
+      #new-ticker:focus {
+        border-color: #0056b3;
+        box-shadow: 0 0 10px rgba(0, 91, 187, 0.3);
+      }
+
+      #add-ticker-form button {
+        background: linear-gradient(145deg, #007bff, #0056b3);
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        font-size: 1.1em;
+        margin-left: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s ease, transform 0.2s ease;
+      }
+
+      #add-ticker-form button:hover {
+        background: linear-gradient(145deg, #0056b3, #003f7f);
+        transform: translateY(-3px);
+      }
+
+      /* Stock Box Styles */
+      #tickers-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .stock-box {
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        padding: 25px;
+        width: 320px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .stock-box:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .stock-box h2 {
+        font-size: 1.8em;
+        margin-bottom: 15px;
+        color: #007bff;
+      }
+
+      .stock-box p {
+        font-size: 1.1em;
+        margin: 8px 0;
+        text-align: center;
+      }
+
+      /* Color Indicators */
+      .green {
+        color: #28a745;
+        font-weight: bold;
+      }
+
+      .red {
+        color: #dc3545;
+        font-weight: bold;
+      }
+
+      .error {
+        color: #e74c3c;
+        font-size: 1em;
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      /* Buttons */
+      .button {
+        font-size: 1.1em;
+        font-weight: bold;
+        padding: 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 12px;
+        width: 100%;
+        text-align: center;
+        display: block;
+        transition: transform 0.2s ease, box-shadow 0.3s ease;
+        outline: none;
+      }
+
+      .button.buy-btn {
+        background: linear-gradient(145deg, #28a745, #1c7a32);
+        color: #fff;
+      }
+
+      .button.sell-btn {
+        background: linear-gradient(145deg, #dc3545, #b32a34);
+        color: #fff;
+      }
+
+      .button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Timer Styles */
+      #timer {
+        font-size: 1.4em;
+        color: #0056b3;
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      /* Table Styles */
+      .table-container {
+        margin-top: 50px;
+        margin-bottom: 40px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+      }
+
+      th,
+      td {
+        padding: 15px;
+        text-align: center;
+        border: 1px solid #ddd;
+        font-size: 1em;
+      }
+
+      th {
+        background: linear-gradient(145deg, #0056b3, #007bff);
+        color: #fff;
+        text-transform: uppercase;
+      }
+
+      td {
+        background-color: #f7fafc;
+      }
+
+      tr:nth-child(even) {
+        background-color: #eef2f8;
+      }
+
+      /* Highlight profit/loss */
+      .profit {
+        color: #28a745;
+        font-weight: bold;
+      }
+
+      .loss {
+        color: #dc3545;
+        font-weight: bold;
+      }
+
+      /* Responsive Styles */
+      @media (max-width: 768px) {
+        #tickers-grid {
+          flex-direction: column;
+          align-items: center;
+        }
+        .stock-box {
+          width: 90%;
+        }
+        table {
+          font-size: 0.9em;
+        }
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <div id="balance-container">
+      <span>Balance: $<span id="balance" class="balance">40000</span></span>
+    </div>
+
+    <form id="add-ticker-form">
+      <input type="text" id="new-ticker" placeholder="Add Ticker" required />
+      <button type="submit">ADD</button>
+    </form>
+
+    <p id="timer">Next update in <span id="counter">15</span> seconds.</p>
+    <div id="tickers-grid"></div>
+
+    <div class="table-container">
+      <h3>Investments</h3>
+      <table id="investments-table">
+        <thead>
+          <tr>
+            <th>Stock</th>
+            <th>Amount Invested</th>
+            <th>Current price</th>
+            <th>Profit/loss</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="table-container">
+      <h3>Transactions</h3>
+      <table id="transactions-table">
+        <thead>
+          <tr>
+            <th>Stock</th>
+            <th>Action</th>
+            <th>Amount</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script>
+      const apiGatewayUrl =
+        "https://t75qzj2i35.execute-api.ap-south-1.amazonaws.com/prod";
+      var tickers = JSON.parse(localStorage.getItem("tickers")) || [];
+      var balance = 40000; // Starting balance
+      var investments = {}; // Track invested amount for each stock
+      var transactions = []; // Store transaction history
+      var lastPrices = {};
+      var counter = 15;
+      var charts = {};
+
+      function startUpdateCycle() {
+        updatePrices();
+        setInterval(function () {
+          counter--;
+          $("#counter").text(counter);
+          if (counter <= 0) {
+            updatePrices();
+            counter = 15;
+          }
+        }, 1000);
+      }
+
+      $(document).ready(function () {
+        tickers.forEach(addTickerToGrid);
+
+        $("#add-ticker-form").submit(function (e) {
+          e.preventDefault();
+          const newTicker = $("#new-ticker").val().toUpperCase();
+          if (!tickers.includes(newTicker)) {
+            tickers.push(newTicker);
+            localStorage.setItem("tickers", JSON.stringify(tickers));
+            addTickerToGrid(newTicker);
+            updatePrices();
+          }
+          $("#new-ticker").val("");
+        });
+
+        $("#tickers-grid").on("click", ".remove-btn", function () {
+          const tickerToRemove = $(this).data("ticker");
+          tickers = tickers.filter((t) => t !== tickerToRemove);
+          localStorage.setItem("tickers", JSON.stringify(tickers));
+          $(#${tickerToRemove}).remove();
+          delete charts[tickerToRemove];
+        });
+
+        startUpdateCycle();
+      });
+
+      function addTickerToGrid(ticker) {
+        const tickerHtml = `
+                <div id="${ticker}" class="stock-box">
+                    <h2>${ticker}</h2>
+                    <p id="${ticker}-price" class="loading">Fetching...</p>
+                    <p id="${ticker}-pct" class="loading"></p>
+                    <button class="remove-btn" data-ticker="${ticker}">Remove</button>
+                    <button class="button buy-btn" data-ticker="${ticker}">Buy</button>
+                    <button class="button sell-btn" data-ticker="${ticker}">Sell</button>
+                    <p id="${ticker}-error" class="error"></p>
+                    <canvas id="${ticker}-chart" height="150"></canvas>
+                </div>`;
+        $("#tickers-grid").append(tickerHtml);
+        createChart(ticker);
+      }
+
+      function updatePrices() {
+        tickers.forEach(function (ticker) {
+          $.ajax({
+            url: ${apiGatewayUrl}/fetch,
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({ body: JSON.stringify({ ticker: ticker }) }),
+            success: function (response) {
+              const data = JSON.parse(response.body);
+              if (
+                typeof data.currentPrice !== "number" ||
+                isNaN(data.currentPrice)
+              ) {
+                handleError(ticker, "Invalid data");
+                return;
+              }
+              const changePercent =
+                ((data.currentPrice - data.openPrice) / data.openPrice) * 100;
+              const colorClass = determineColorClass(
+                data.currentPrice,
+                data.openPrice
+              );
+              $(#${ticker}-price)
+                .text($${data.currentPrice.toFixed(2)})
+                .removeClass()
+                .addClass(colorClass);
+              $(#${ticker}-pct)
+                .text(${changePercent.toFixed(2)}%)
+                .removeClass()
+                .addClass(colorClass);
+              $(#${ticker}-error).text("");
+              updateChart(ticker, data.currentPrice);
+            },
+            error: function () {
+              handleError(ticker, "Failed to fetch data");
+            },
+          });
+        });
+      }
+
+      function determineColorClass(currentPrice, openPrice) {
+        return currentPrice > openPrice ? "green" : "red";
+      }
+
+      function handleError(ticker, message) {
+        $(#${ticker}-price).text("Error");
+        $(#${ticker}-pct).text("");
+        $(#${ticker}-error).text(message);
+      }
+
+      function createChart(ticker) {
+        const ctx = document.getElementById(${ticker}-chart).getContext("2d");
+        charts[ticker] = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: [],
+            datasets: [
+              {
+                label: "Price",
+                data: [],
+                borderColor: "#007bff",
+                borderWidth: 2,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            scales: { x: { display: false }, y: { beginAtZero: false } },
+          },
+        });
+      }
+        function updateBalance() {
+                $("#balance").text(balance.toFixed(2));
+            }
+      function updateChart(ticker, newPrice) {
+        const chart = charts[ticker];
+        const labels = chart.data.labels;
+        const data = chart.data.datasets[0].data;
+        labels.push(new Date().toLocaleTimeString());
+        data.push(newPrice);
+        if (labels.length > 10) {
+          labels.shift();
+          data.shift();
+        }
+        chart.update();
+      }
+
+      var investments = {}; // Track quantity and total invested amount for each stock
+
+// Modified Buy action to track quantity and total invested amount
+      $("#tickers-grid").on("click", ".buy-btn", function () {
+        const ticker = $(this).data("ticker");
+        const price = parseFloat($(#${ticker}-price).text().replace("$", ""));
+        
+        if (price && balance >= price) {
+          balance -= price;
+          // Track total amount invested and quantity of shares bought
+          if (!investments[ticker]) {
+            investments[ticker] = { quantity: 0, totalInvested: 0 };
+          }
+          investments[ticker].quantity += 1;
+          investments[ticker].totalInvested += price;
+          addTransaction(ticker, "Buy", price);
+          updateBalance();
+          updateInvestmentsTable();
+        } else {
+          alert("Insufficient balance");
+        }
+      });
+
+      // Modified Sell action to properly reduce quantity and calculate profit/loss
+      $("#tickers-grid").on("click", ".sell-btn", function () {
+        const ticker = $(this).data("ticker");
+        const price = parseFloat($(#${ticker}-price).text().replace("$", ""));
+        
+        if (investments[ticker] && investments[ticker].quantity > 0) {
+          balance += price;
+          investments[ticker].quantity -= 1;
+          investments[ticker].totalInvested -= price;
+          addTransaction(ticker, "Sell", price);
+          updateBalance();
+          updateInvestmentsTable();
+        } else {
+          alert("No investment in this stock");
+        }
+      });
+
+      function updateInvestmentsTable() {
+        const investmentsTable = $("#investments-table tbody");
+        investmentsTable.empty();
+
+        for (const [ticker, investment] of Object.entries(investments)) {
+          if (investment.quantity > 0) {
+            const currentPrice = parseFloat($(#${ticker}-price).text().replace("$", ""));
+            const totalValue = currentPrice * investment.quantity;
+            const profitOrLoss = totalValue - investment.totalInvested;
+            const profitOrLossClass = profitOrLoss >= 0 ? "profit" : "loss";
+
+            investmentsTable.append(`
+              <tr>
+                <td>${ticker}</td>
+                <td>$${investment.totalInvested.toFixed(2)}</td>
+                <td>$${totalValue.toFixed(2)}</td>
+                <td class="${profitOrLossClass}">
+                  $${profitOrLoss.toFixed(2)}
+                </td>
+              </tr>
+            `);
+          }
+        }
+      }
+      function addTransaction(ticker, action, amount) {
+        transactions.push({
+          ticker,
+          action,
+          amount: amount.toFixed(2),
+          date: new Date().toLocaleString(),
+        });
+        updateTransactionsTable();
+      }
+
+      function updateTransactionsTable() {
+        const transactionsTable = $("#transactions-table tbody");
+        transactionsTable.empty();
+        transactions.forEach((transaction) => {
+          transactionsTable.append(`
+                    <tr>
+                        <td>${transaction.ticker}</td>
+                        <td>${transaction.action}</td>
+                        <td>$${transaction.amount}</td>
+                        <td>${transaction.date}</td>
+                    </tr>
+                `);
+        });
+      }
+    </script>
+  </body>
+</html>

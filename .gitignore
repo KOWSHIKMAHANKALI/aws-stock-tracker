@@ -1,0 +1,30 @@
+
+---
+
+## ✅ `.gitignore`
+
+```gitignore
+# Node.js dependencies
+node_modules/
+
+# AWS credentials (if any)
+.env
+
+# Logs
+logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+
+# Build/Compiled
+dist/
+build/
+
+# Lambda packages
+*.zip
